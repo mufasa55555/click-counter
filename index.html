@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clicker with Secure Reset</title>
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            overflow: hidden;
+        }
+
+        #side-counter {
+            position: absolute;
+            left: 5vw;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border-left: 5px solid #ff4d4d;
+            padding-left: 20px;
+        }
+
+        .score-label {
+            font-size: 0.8rem;
+            color: #666;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        #count {
+            font-size: 4rem;
+            color: #333;
+            margin: 0;
+            transition: transform 0.1s ease;
+        }
+
+        #high-score-display {
+            font-size: 1.5rem;
+            color: #ff4d4d;
+            margin: 5px 0 15px 0;
+            font-weight: bold;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        /* Buttons */
+        .control-btn {
+            background: #eee;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            color: #888;
+            font-weight: bold;
+            font-size: 0.7rem;
+            transition: all 0.2s;
+            width: 110px;
+        }
+
+        .control-btn:hover { background: #e0e0e0; color: #444; }
+
+        /* Danger state for the check */
+        #reset-high-btn.confirming {
+            background: #ff4d4d;
+            color: white;
+        }
+
+        #red-button {
+            background-color: #ff4d4d;
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #cc0000, 0 15px 25px rgba(255, 77, 77, 0.3);
+            transition: all 0.1s;
+            outline: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #red-button:active {
+            transform: translateY(6px);
+            box-shadow: 0 2px 0 #cc0000, 0 5px 10px rgba(255, 77, 77, 0.2);
+        }
+
+        @media (max-width: 600px) {
+            #side-counter { left: 10px; padding-left: 10px; }
+            #count { font-size: 2.5rem; }
+            #red-button { width: 140px; height: 140px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="side-counter">
+        <p class="score-label">Total</p>
+        <h1 id="count">0</h1>
+        <p class="score-label" style="margin-top: 10px;">Best</p>
+        <div id="high-score-display">0</div>
+        
+        <div class="btn-group">
+            <button class="control-btn" onclick="resetScore()">RESET RUN</button>
+            <button id="reset-high-btn" class="control-btn" onclick="confirmResetHigh()">RESET HIGH</button>
+        </div>
+    </div>
+
+    <button id="red-button" onclick="handleButtonClick()"></button>
+
+    <script>
+        let score = 0;
+        let highScore = localStorage.getItem('clickerHighScore') || 0;
+        let confirmMode = false;
+        let confirmTimer;
+
+        const countDisplay = document.getElementById('count');
+        const highDisplay = document.getElementById('high-score-display');
+        const highBtn = document.getElementById('reset-high-btn');
+
+        highDisplay.innerText = highScore;
+
+        function handleButtonClick() {
+            score++;
+            countDisplay.innerText = score;
+            if (score > highScore) {
+                highScore = score;
+                highDisplay.innerText = highScore;
+                localStorage.setItem('clickerHighScore', highScore);
+            }
+            countDisplay.style.transform = "scale(1.2)";
+            setTimeout(() => countDisplay.style.transform = "scale(1)", 100);
+        }
+
+        function resetScore() {
+            score = 0;
+            countDisplay.innerText = score;
+        }
+
+        function confirmResetHigh() {
+            if (!confirmMode) {
+                // First click: Enter confirm mode
+                confirmMode = true;
+                highBtn.innerText = "CONFIRM?";
+                highBtn.classList.add('confirming');
+                
+                // Auto-cancel after 3 seconds
+                confirmTimer = setTimeout(() => {
+                    cancelConfirm();
+                }, 3000);
+            } else {
+                // Second click: Actually reset
+                highScore = 0;
+                localStorage.setItem('clickerHighScore', 0);
+                highDisplay.innerText = 0;
+                cancelConfirm();
+            }
+        }
+
+        function cancelConfirm() {
+            confirmMode = false;
+            highBtn.innerText = "RESET HIGH";
+            highBtn.classList.remove('confirming');
+            clearTimeout(confirmTimer);
+        }
+    </script>
+
+</body>
+</html>
+
+
